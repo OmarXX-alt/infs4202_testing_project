@@ -96,9 +96,9 @@ class Module2EngineIntegrationTest {
         assertEquals(0, new BigDecimal("3.00").compareTo(r.minGpa), "minGpa sent: " + r.minGpa);
     }
 
-    @Tag(KnownDefect.TAG) // issue #5
+    @Tag(KnownDefect.TAG) // documented in docs/test-cases.md, not reported
     @Test
-    @DisplayName("TC-APP-028 [APP-04] the student's prior internships are sent to the Engine (defect #5)")
+    @DisplayName("TC-APP-028 [APP-04] the student's prior internships are sent to the Engine")
     void priorInternshipsAreSent() {
         EngineRequestMapper mapper = new EngineRequestMapper(settings, clock);
 

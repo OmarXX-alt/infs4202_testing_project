@@ -158,9 +158,9 @@ class Module2ApplicationRulesTest extends IntegrationTest {
 
     // ------------------------------------------------------------------ APP-07 shortlist threshold
 
-    @Tag(KnownDefect.TAG) // issue #10
+    @Tag(KnownDefect.TAG) // documented in docs/test-cases.md, not reported
     @Test
-    @DisplayName("TC-APP-024 [APP-07] a score equal to the threshold (60) is shortlisted without justification (defect #10)")
+    @DisplayName("TC-APP-024 [APP-07] a score equal to the threshold (60) is shortlisted without justification")
     void scoreEqualToThresholdNeedsNoJustification() {
         Application a = application(student, posting, ApplicationState.SUBMITTED, 60);
 

@@ -8,7 +8,7 @@ requirement it implements in its `@DisplayName`; the test cases are in `docs/tes
 `docs/test-cases.md`.
 
 **Known-defect tag (Portal).** Team Portal tests that fail because of a reported defect carry
-`@Tag(KnownDefect.TAG)` (`known-defect`) and name their issue in the `@DisplayName`, e.g. "(defect #6)". `portal/pom.xml`
+`@Tag(KnownDefect.TAG)` (`known-defect`) and, when the defect was reported, name the issue in the `@DisplayName`, e.g. "(defect #6)". `portal/pom.xml`
 excludes this tag by default, so `./mvnw test` and the CI "Tests" workflow stay green and fail only on unexpected
 breakage. Run the defect tests on their own with `-Dgroups=known-defect -DexcludedGroups=none`. When a defect is fixed
 its test passes; then remove the tag.
@@ -56,4 +56,4 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 | 24/11/2026 | Engine contract | 81 | 29 | 12 distinct contract deviations (Module 2) |
 | 24/11/2026 | Portal Module 2 | 27 | 16 | 10 distinct requirement violations |
 | 28/11/2026 | Portal default (`./mvnw test`) | 158 | 0 | known-defect tests excluded; CI green |
-| 28/11/2026 | Portal known-defect | 16 | 16 | issues #3 to #12 |
+| 28/11/2026 | Portal known-defect | 16 | 16 | 14 tests linked to issues #3, #4, #6 to #9, #11, #12 |
