@@ -80,6 +80,35 @@ system tests on a fresh `--reset`; 35 functional, 7 non-functional). 12 pass, 30
 reported defect was reproduced through the running system on a fresh `--reset` before it was filed. Automated runs: Engine suite 81 tests (29 failures), Portal
 Module 2 tests 27 tests (16 failures).
 
+## Module 3, allowance part (`TC-OFF-013` to `TC-OFF-024`)
+
+Owner: Ibrahim Al Shouli. The offer flow (`TC-OFF-001` to `012`) is in `docs/module3-offers.md`. Requirements in
+scope: OFF-05, OFF-06, OFF-07 (penalty part), REL-02. Oracle: `AllowanceOracle`, an independent implementation of the
+OFF-05 formula and the `/allowance` description in `engine/openapi.yaml`; every expected total is computed by it, not
+copied from the Engine. All requests send the Settings values (transport, cap, penalty rate and cap) explicitly.
+
+First execution: 29/11/2026, macOS, Java 22, Engine 1.0.0.
+
+| Test case ID | Requirement | Module | Level | Type | Technique | Preconditions | Steps | Test data | Expected result | Actual result | Status | Automated test | Issue |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-OFF-013 | OFF-05 | Offers | API | F | Equivalence partitioning (whole months) | Engine running | POST /allowance | 3000, 20 h; 3 months from the 1st, 1 month mid-month, February, 6 months over year end | Allowance x whole months | As expected | Pass | `AllowanceContractTest.wholeMonths` | |
+| TC-OFF-014 | OFF-05 | Offers | API | F | Boundary value analysis (days) | Engine running | POST /allowance | 1 day; 30 days; 1 month + 1, + 15 days; 2 months + 29 days | Partial month = remaining days / 30 | As expected | Pass | `AllowanceContractTest.partialMonths` | |
+| TC-OFF-015 | OFF-05 | Offers | API | F | Special values (month ends, leap year) | Engine running | POST /allowance | 31 Jan to 28 Feb; 31 Jan to 27 Feb; 31 Jan to 30 Mar; 30 Jan to 28 Feb; 29 Feb 2028 to 28 Mar | 31 Jan and 30 Jan to 28 Feb = 1 month (the month runs to the end of February) | 31 Jan / 30 Jan to 28 Feb = 1.03 months (3,100 instead of 3,000); other cases as expected | Fail | `AllowanceContractTest.monthEndStarts` | |
+| TC-OFF-016 | OFF-05 | Offers | API, System | F | Boundary value analysis (weekly hours) | Engine running; Portal on fresh `--reset` for the system check | POST /allowance; `student.mubarak` accepts the 30-hour Sustainability Reporting offer | 10, 29, 30, 31, 40 h | Transport 300/month from 30 h | 30 h: no transport line (9,000 instead of 9,900; Portal statement 9,600 instead of 10,500) | Fail | `AllowanceContractTest.transportBoundary` | [#49](https://github.com/OmarXX-alt/infs4202_testing_project/issues/49) |
+| TC-OFF-017 | OFF-05 | Offers | API | F | Boundary value analysis (cap), special values | Engine running | POST /allowance, 40 h, 3 months | 4699, 4700, 4701, 4800, 5000 at 40 h; 5000 at 20 h | Allowance + transport capped at 5,000/month | 4701, 4800, 5000 at 40 h not capped (15,003 / 15,300 / 15,900); the cap compares the allowance only | Fail | `AllowanceContractTest.capIncludesTransport` | [#45](https://github.com/OmarXX-alt/infs4202_testing_project/issues/45) |
+| TC-OFF-018 | OFF-05, OFF-07 | Offers | API | F | Boundary value analysis (started weeks), cap | Engine running | POST /allowance, 3000, 40 h | late days 0, 1, 7, 8, 21, 22, 28, 29, 60 | 5% per started week, at most 20% | As expected | Pass | `AllowanceContractTest.latePenalty` | |
+| TC-OFF-019 | OFF-05, ADM-01 | Offers | API | F | Decision table (transport x cap x penalty) with changed Settings values | Engine running | POST /allowance | 6 rules: transport 0 / 300 / 500, cap 4000 / 5000, rate 0 / 0.05 / 0.10, penalty cap 0.20 / 0.30 | Totals from the oracle | As expected | Pass | `AllowanceContractTest.settingsValuesAreUsed` | |
+| TC-OFF-020 | OFF-05 | Offers | API | F | Special values (rounding halves) | Engine running | POST /allowance, 1 day | totals 0.005, 0.105, 0.145; 1,033.333 | Halves up: 0.01, 0.11, 0.15; 1,033.33 | 0.00, 0.10, 0.14 (halves rounded down); 1,033.33 | Fail | `AllowanceContractTest.roundingHalfUp` | |
+| TC-OFF-021 | REL-02 | Offers | API | NF (reliability) | Equivalence partitioning (invalid classes), BVA | Engine running | POST /allowance | hours 9 / 41; allowance -0.01 / 5000.01; late days -1; end before start; 30 February; limits 0, 5000, 10, 40 | 400 naming the field; limits accepted | As expected | Pass | `AllowanceContractTest.invalidInputRefused`, `domainLimitsAccepted` | |
+| TC-OFF-022 | REL-02 | Offers | API | NF (reliability) | Error guessing (one required field missing) | Engine running | POST /allowance | each of the 5 required fields | 400 naming the field, never 500 | monthlyAllowance, weeklyHours, lateDays missing: HTTP 500 "Unexpected error" | Fail | `AllowanceContractTest.missingRequiredField` | |
+| TC-OFF-023 | OFF-05, OFF-06 | Offers | API | F | Contract check (line order) | Engine running | POST /allowance | 4500, 40 h, cap 4000, 10 late days | Lines: base, transport, cap, penalty, total | As expected | Pass | `AllowanceContractTest.lineOrder` | |
+| TC-OFF-024 | OFF-06 | Offers | System (UI) | F | Use case (accept offer, read statement) | Fresh `--reset` | `student.mubarak` accepts the Sustainability Reporting offer; the coordinator opens the application | — | Every line of the statement visible to student and coordinator | Lines visible to both; content wrong at 30 h (TC-OFF-016) | Pass | manual | |
+
+**Summary (29/11/2026):** 12 test cases (10 API black-box, 1 API plus system, 1 system; 10 functional, 2
+non-functional). 7 pass, 5 fail. `AllowanceContractTest`: 60 tests, 12 failures from 5 distinct deviations. Reported:
+[#49](https://github.com/OmarXX-alt/infs4202_testing_project/issues/49) (transport at 30 h); the cap deviation is the Engine cause of [#45](https://github.com/OmarXX-alt/infs4202_testing_project/issues/45). Month-end counting, rounding and the HTTP
+500 on missing fields are documented here and not reported.
+
 ## Requirement to test traceability matrix
 
 | Requirement | Test cases | Automated tests | Issues found | Covered? |
@@ -98,9 +127,12 @@ Module 2 tests 27 tests (16 failures).
 | INT-02 | TC-INT-001 to 003, TC-INT-006 | `ScheduleContractTest` |  | Yes (Engine part) |
 | INT-03 | TC-INT-004, TC-INT-005 | `ScheduleContractTest` |  | Yes (Engine part) |
 | REL-01 | TC-APP-029, TC-APP-030, TC-APP-037, TC-APP-038 | `Module2EngineIntegrationTest` | [#3](https://github.com/OmarXX-alt/infs4202_testing_project/issues/3) | Yes |
-| REL-02 | TC-APP-008, 009, 016 | `EligibilityContractTest`, `RankContractTest`, `MatchContractTest` |  | Yes |
+| REL-02 | TC-APP-008, 009, 016, TC-OFF-021, 022 | `EligibilityContractTest`, `RankContractTest`, `MatchContractTest` |  | Yes |
 | PERF-02 | TC-APP-017 | `EnginePerformanceTest` |  | Yes |
 | COMP-01 | TC-APP-032 | manual | [#2](https://github.com/OmarXX-alt/infs4202_testing_project/issues/2) | Partly (letter form) |
 | USA-01, USA-05, USA-06 | TC-APP-034, TC-APP-035 | manual |  | Partly (application screens) |
 | ADM-01 | TC-APP-036, TC-APP-037 | manual |  | Partly (Module 2 settings) |
+| OFF-05 | TC-OFF-013 to 020, 023 | `AllowanceContractTest` | [#49](https://github.com/OmarXX-alt/infs4202_testing_project/issues/49), [#45](https://github.com/OmarXX-alt/infs4202_testing_project/issues/45) | Yes (Engine and statement) |
+| OFF-06 | TC-OFF-023, TC-OFF-024 | `AllowanceContractTest`, manual | | Yes |
+| OFF-07 | TC-OFF-018, TC-OFF-019 | `AllowanceContractTest` | | Partly (penalty formula; recording the date is in the offer flow) |
 | APP-05, APP-10 | — | — | | Not yet |
