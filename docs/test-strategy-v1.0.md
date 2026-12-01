@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document** | `docs/test-strategy.md` |
-| **Version** | 1.0 (baseline) |
-| **Date** | 14 Nov 2026 |
+| **Version** | 1.1 (baseline 1.0, 14 Nov 2026) |
+| **Date** | 28 Nov 2026 |
 | **Status** | Living document. Every change is recorded in the change log (section 18). |
 | **Owner** | QA team |
 | **Related documents** | `docs/test-plan.md` (work breakdown and schedule), `docs/test-cases.md`, `docs/ai-usage-log.md`, `tests/README.md`, `docs/reverse-engineering/` (system analysis, 00 to 09) |
@@ -480,12 +480,20 @@ Behaviour the Requirements do not settle is raised here, and may itself be a spe
 | C-05 | PERF-04 | "Loads quickly under normal load" has no threshold or load profile. | Open |
 | C-06 | OFF-05, `openapi.yaml` | Confirm the authoritative rule for counting whole months and remaining days, and the rounding point. | Open |
 | C-07 | APP-03 | Confirm that a REJECTED application must not block re-application to the same OPEN posting. | Open |
+| C-08 | USR-03 | "Locked for 15 minutes": is the account usable again at exactly 15:00 after the fifth failure, or only after it? Do sign-in attempts made while the account is locked count as failures or extend the lock? (TC-USR-003, TC-USR-004) | Open |
+| C-09 | STU-04, SEC-06 | "2 MB" and "5 MB" are not defined in bytes. Is 1 MB 1,000,000 bytes or 1,048,576 bytes? Files between the two limits are accepted or refused depending on the answer. (TC-USR-011) | Open |
+| C-10 | USR-03, USR-05 | A distinct "account locked" sign-in message confirms that the username exists, while the generic failure message does not. Is a distinct lock message acceptable? (TC-USR-001, TC-USR-003) | Open |
+| C-11 | OFF-03, APP-08 | When a student withdraws an application that has a pending offer, should the offer be shown as declined or as withdrawn, and must the company be notified? The implementation labels it Declined and notifies no one. (TC-OFF-006) | Open |
+| C-12 | OFF-06, REL-01 | When the Engine is down at acceptance, must the allowance statement be computed automatically later, or is a manual Recalculate by the coordinator enough? Nothing tells the coordinator that a statement is missing. (TC-OFF-011) | Open |
+| C-13 | OFF-03, APP-03 | May a student hold more than one accepted placement? In execution one student accepted two offers on different postings and kept both. (TC-OFF-007, TC-OFF-008) | Open |
 
 ## 18. Changes along the way (date, what changed, why)
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 14 Nov 2026 | Baseline strategy created: module inventory and prioritisation, primary modules, risk register, test approach, defect process, roles and Git workflow | System analysis (`docs/reverse-engineering/`) and requirements review completed |
+| 1.1 | 28 Nov 2026 | Users and Access Control design completed: 15 cases (TC-USR-001 to 015) and traceability recorded in `docs/test-cases.md`; module overview, scenarios S1 to S12 and design rationale kept in `docs/module1-users-access-control.md`; clarifications C-08 to C-10 added; a new lead (N-07, seeded accounts share one stored hash, SEC-01) recorded in the module note; execution order extended to the new cases | Bring the first primary module to the section 9 standard before execution; the clarifications arose from requirement terms that the cases cannot resolve (unlock moment, size unit, lock message) |
+| 1.2 | 29 Nov 2026 | Offers (Portal offer flow) designed and executed: 12 cases (TC-OFF-001 to 012) from the offer use cases, recorded in `docs/test-cases.md` with overview and scenarios in `docs/module3-offers.md`; clarifications C-11 to C-13 added | Module 3 first execution wave; the user scoped this round to the Portal offer flow and 10 to 12 cases, so OFF-05 formula and OFF-07 stay open |
 
 Subsequent changes are added as new rows with the date, what changed and why.
 
