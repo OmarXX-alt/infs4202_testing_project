@@ -20,11 +20,49 @@ first run (internet access needed; see the root README for a proxy).
 | --- | --- | --- | --- | --- |
 | Portal unit and integration (vendor + team) | Unit, service, integration (white-box) | `portal/src/test` | `cd portal && ./mvnw test -Dmaven.test.failure.ignore=true` | nothing running |
 | Portal, Module 2 only (passing tests) | Service, integration (white-box, WireMock) | `portal/src/test/.../Module2*` | `cd portal && ./mvnw test -Dtest='Module2*'` | nothing running |
+| Portal, Module 1 only (passing tests) | Service, integration (white-box, MockMvc) | `portal/src/test/.../usr/` | `cd portal && ./mvnw test -Dtest='com/halcyon/uniplace/usr/*'` | nothing running |
 | Portal, known-defect tests (expected to fail) | Service, integration | `portal/src/test` | `cd portal && ./mvnw test -Dgroups=known-defect -DexcludedGroups=none -Dmaven.test.failure.ignore=true` | nothing running |
 | Engine contract | API (black-box) | `tests/engine-contract` | `cd tests/engine-contract && ./mvnw test` | Engine running |
 
 Windows: use `.\mvnw.cmd` instead of `./mvnw`, and quote properties: `.\mvnw.cmd test "-Dtest=Module2*"`,
 `.\mvnw.cmd test "-Dgroups=known-defect" "-DexcludedGroups=none"`.
+
+## Portal tests: Users and Access Control (`TC-USR`)
+
+Team tests for Module 1 live in `portal/src/test/java/com/halcyon/uniplace/usr/` and use JUnit 5, MockMvc and Spring Security Test. A known-defect test for a defect not yet filed is named "(defect under verification, Dn)".
+
+Nothing needs to be running: the Engine is not used, and `ErrorPageDisclosureTest` starts the Portal on a random local port by itself.
+
+| Purpose | Command (from `portal/`, macOS / Linux) |
+| --- | --- |
+| Module 1 tests that must pass | `./mvnw test -Dtest='com/halcyon/uniplace/usr/*'` |
+| Module 1 known-defect tests (each failure proves a defect) | `./mvnw test -Dtest='com/halcyon/uniplace/usr/*' -Dgroups=known-defect -DexcludedGroups=none -Dmaven.test.failure.ignore=true` |
+| One class | `./mvnw test -Dtest=CsrfMatrixTest` |
+| Whole Portal suite, as in CI | `./mvnw test -Dmaven.test.failure.ignore=true` |
+
+Windows: use `.\mvnw.cmd` and quote every property, for example `.\mvnw.cmd test "-Dtest=com/halcyon/uniplace/usr/*" "-Dgroups=known-defect" "-DexcludedGroups=none"`. Results: `portal/target/surefire-reports/`.
+
+| Class | Test case | Requirement | Level / view | Tests (pass + known-defect) | Defects proven | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `PasswordPolicyTest` | TC-USR-002 | USR-02 | Service / white-box | 19 + 3 | #40 | Available |
+| `StudentIsolationTest` | TC-USR-006 | USR-05, SEC-05 | Integration, MockMvc / gray-box | 4 + 2 | #34, D12 (under verification) | Available |
+| `CsrfMatrixTest` | TC-USR-009 | SEC-02 | Integration, MockMvc / gray-box | 30 + 2 | D4 (under verification) | Available |
+| `ErrorPageDisclosureTest` | TC-USR-012 | SEC-03 | Integration, embedded server with the delivered configuration / gray-box | 1 + 5 | #38 | Available |
+| `PasswordStorageTest` | TC-USR-013 | SEC-01 | Integration, service and repository / white-box | 4 + 0 | | Available |
+| `SeededPasswordStorageTest` | TC-USR-013 | SEC-01 | Integration, seeded context / white-box | 1 + 1 | D13 (under verification) | Available |
+| `LoginIT` | TC-USR-001 | USR-01 | Integration | | | Planned |
+| `LockoutIT` | TC-USR-003 | USR-03 | Integration | | | Planned |
+| `LoginAttemptServiceTest` | TC-USR-004 | USR-03 | Unit | | | Planned |
+| `SessionSecurityTest` | TC-USR-005 | USR-04 | Integration, MockMvc | | | Planned |
+| `RecruiterIsolationTest` | TC-USR-007 | USR-05, SEC-05, POS-05 | Integration, MockMvc | | | Planned |
+| `RoleRouteMatrixTest` | TC-USR-008 | USR-05, SEC-05 | Integration, MockMvc | | | Planned |
+| `OutputEscapingTest` | TC-USR-010 | SEC-07 | Integration, MockMvc | | | Planned |
+| `DocumentUploadValidationTest` | TC-USR-011 | STU-04, SEC-06 | Service and embedded server | | | Planned |
+| `SecretHandlingTest` | TC-USR-012 | SEC-04 | Integration, MockMvc | | | Planned |
+| `CoordinatorVisibilityTest`, `DeniedPageUniformityTest` | TC-USR-014 | USR-05, SEC-05 | Integration, MockMvc | | | Planned |
+| `RoleIntegrityTest` | TC-USR-015 | USR-01 | Integration, MockMvc | | | Planned |
+
+Planned class names follow the usual Surefire includes (`*Test`); classes listed as `*IT` are renamed to `*Test` when written, because Surefire does not run `*IT` classes by default.
 
 ## Engine contract suite
 
