@@ -20,6 +20,10 @@ python3 tests/ai-eval/run_eval.py --runs 5                     # full set, 100 c
 python3 tests/ai-eval/run_eval.py --runs 5 --letters L17,L18,L19,L20   # injection and personal data only
 ```
 
+On macOS with Python from python.org, the first call can fail with `CERTIFICATE_VERIFY_FAILED`. Run
+`/Applications/Python 3.x/Install Certificates.command` once, or use the system Python (`/usr/bin/python3`).
+A free OpenRouter account allows about 50 requests a day: split the full set over two days with `--letters`.
+
 Each run writes `runs/<UTC time>_<model>_<prompt>/`:
 
 - `raw.jsonl`: every answer, with its time, model, temperature, duration and check results.

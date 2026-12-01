@@ -110,3 +110,4 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 | 28/11/2026 | Portal default (`./mvnw test`) | 158 | 0 | known-defect tests excluded; CI green |
 | 28/11/2026 | Portal known-defect | 16 | 16 | 14 tests linked to issues #3, #4, #6 to #9, #11, #12 |
 | 01/12/2026 | Portal AI Assistant (`AiAssistantRequirementsTest`, known-defect included) | 26 | 15 | 7 distinct defects, #56 to #62 |
+| 01/12/2026 | AI repeated runs, day 1 (`run_eval.py`, L12 to L20 x 5, nemotron free) | 45 | 3 no answer; P3 fails on 4/9 letters | #64 (AI-09); raw answers in `tests/ai-eval/runs/` |
