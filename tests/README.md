@@ -22,7 +22,9 @@ first run (internet access needed; see the root README for a proxy).
 | Portal, Module 2 only (passing tests) | Service, integration (white-box, WireMock) | `portal/src/test/.../Module2*` | `cd portal && ./mvnw test -Dtest='Module2*'` | nothing running |
 | Portal, Module 1 only (passing tests) | Service, integration (white-box, MockMvc) | `portal/src/test/.../usr/` | `cd portal && ./mvnw test -Dtest='com/halcyon/uniplace/usr/*'` | nothing running |
 | Portal, known-defect tests (expected to fail) | Service, integration | `portal/src/test` | `cd portal && ./mvnw test -Dgroups=known-defect -DexcludedGroups=none -Dmaven.test.failure.ignore=true` | nothing running |
+| Portal, AI Assistant (passing tests) | Integration (white-box, WireMock provider stub) | `portal/src/test/.../ai/AiAssistantRequirementsTest` | `cd portal && ./mvnw test -Dtest=AiAssistantRequirementsTest` | nothing running |
 | Engine contract | API (black-box) | `tests/engine-contract` | `cd tests/engine-contract && ./mvnw test` | Engine running |
+| AI Assistant, repeated runs | System (real model) | `tests/ai-eval` | `AI_API_KEY=... python3 tests/ai-eval/run_eval.py --runs 5` | a provider key (see below) |
 
 Windows: use `.\mvnw.cmd` instead of `./mvnw`, and quote properties: `.\mvnw.cmd test "-Dtest=Module2*"`,
 `.\mvnw.cmd test "-Dgroups=known-defect" "-DexcludedGroups=none"`.
@@ -64,6 +66,18 @@ Windows: use `.\mvnw.cmd` and quote every property, for example `.\mvnw.cmd test
 
 Planned class names follow the usual Surefire includes (`*Test`); classes listed as `*IT` are renamed to `*Test` when written, because Surefire does not run `*IT` classes by default.
 
+## AI Assistant
+
+1. **White-box, every push.** `AiAssistantRequirementsTest` (TC-AI-001 to 015) stubs the provider with WireMock and
+   checks what the Portal sends (AI-03, AI-10, AI-11), how it validates the answer (AI-01, AI-06), the source shown
+   (AI-07), the cache (AI-08) and the 10-second timeout (AI-05). The failing cases are tagged `known-defect`
+   (#56 to #62). Run them with `-Dgroups=known-defect -DexcludedGroups=none`.
+2. **Real model, repeated runs.** `tests/ai-eval/run_eval.py` (TC-AI-016 to 018) sends the Portal's own prompt, read
+   from `PromptBuilder.java`, for each letter in `ai-eval/letters.json`. It repeats each letter N times and checks the
+   properties written in the script before any run: structure, reference band, spread of at most 10 (AI-09),
+   injection (AI-04) and personal data. The key comes from the environment and is never stored. See
+   `tests/ai-eval/README.md`.
+
 ## Engine contract suite
 
 1. Start the Engine: `java -jar engine/uniplace-engine.jar` (or `./start.sh`, which also starts the Portal).
@@ -95,3 +109,4 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 | 24/11/2026 | Portal Module 2 | 27 | 16 | 10 distinct requirement violations |
 | 28/11/2026 | Portal default (`./mvnw test`) | 158 | 0 | known-defect tests excluded; CI green |
 | 28/11/2026 | Portal known-defect | 16 | 16 | 14 tests linked to issues #3, #4, #6 to #9, #11, #12 |
+| 01/12/2026 | Portal AI Assistant (`AiAssistantRequirementsTest`, known-defect included) | 26 | 15 | 7 distinct defects, #56 to #62 |
