@@ -85,7 +85,7 @@ First execution: 24/11/2026, macOS, Java 22, Engine 1.0.0.
 | TC-APP-012 | APP-04 | Applications | API | F | Equivalence partitioning (case, spaces) | Engine running | POST /match | "JAVA", "Java", " java", "java ", "  Java  " vs "java" | Each matches (score 70) | Score 0: comparison is case and space sensitive | Fail | `MatchContractTest.caseAndSpaceInsensitive` ||  |
 | TC-APP-013 | APP-09 | Applications | API | F | Decision table (sort keys) | Engine running | POST /rank | distinct scores; equal scores with GPA 2.5, 3.5, 3.0 | Score desc, then GPA desc: [2, 3, 1] | Score order correct; GPA order ascending: [1, 3, 2] | Fail | `RankContractTest.scoreDescending`, `gpaTieBreakDescending` ||  |
 | TC-APP-014 | APP-09 | Applications | API | F | Decision table, special values (time zones) | Engine running | POST /rank | equal score and GPA, different submittedAt; offsets +03:00 vs none | Earliest first, then lowest id; no offset = UTC | As expected | Pass | `RankContractTest.submissionThenIdTieBreak`, `offsetsAreRespected` | |
-| TC-APP-015 | APP-09 | Applications | API | F | Boundary value analysis (seats) | Engine running | POST /rank, 10 candidates | seats 1, 3, 5 (with 1 candidate) | `aboveCut` has exactly `seats` ids | `aboveCut` has seats + 1 ids | Fail | `RankContractTest.aboveCutHasSeatsEntries`, `fewerCandidatesThanSeats` || [#26](https://github.com/OmarXX-alt/infs4202_testing_project/issues/26) |
+| TC-APP-015 | APP-09 | Applications | API | F | Boundary value analysis (seats) | Engine running | POST /rank, 10 candidates | seats 1, 3, 5 (with 1 candidate) | `aboveCut` has exactly `seats` ids | `aboveCut` has seats + 1 ids | Fail | `RankContractTest.aboveCutHasSeatsEntries`, `fewerCandidatesThanSeats` || [#25](https://github.com/OmarXX-alt/infs4202_testing_project/issues/25) |
 | TC-APP-016 | APP-09, REL-02 | Applications | API | F | Boundary value analysis (list size) | Engine running | POST /rank | 500 and 501 candidates; seats 0 | 500 accepted; 501 and seats 0 give 400 | As expected | Pass | `RankContractTest.inputBounds` | |
 | TC-APP-017 | PERF-02 | Applications | API | NF (performance) | Load measurement, p95 over 20 runs after 5 warm-up | Engine running | Repeat POST /eligibility, /match, /rank (200 candidates) | fixed seed data | p95 ≤ 200 ms (eligibility, match), ≤ 500 ms (rank 200) | eligibility and match < 5 ms; rank 200: p95 1,843 ms | Fail | `EnginePerformanceTest` ||  |
 | TC-INT-001 | INT-01, INT-02 | Interviews | API | F | Boundary value analysis | Engine running | POST /schedule/validate, start 10:00 Sunday | 14, 15, 119, 120, 121 minutes | 15 to 120 valid | 120 minutes refused | Fail | `ScheduleContractTest.durationBoundary` ||  |
@@ -121,7 +121,7 @@ First execution: 24/11/2026, macOS, Java 22, Engine 1.0.0.
 
 **Summary (28/11/2026):** 42 designed test cases (23 Engine black-box, 12 Portal white-box or integration, 7 manual
 system tests on a fresh `--reset`; 35 functional, 7 non-functional). 12 pass, 30 fail. 10 issues filed (#2 to #4, #6 to #9,
-#11, #12, #26): the critical and major defects; the remaining failures are documented here but not reported. Every
+#11, #12, #25): the critical and major defects; the remaining failures are documented here but not reported. Every
 reported defect was reproduced through the running system on a fresh `--reset` before it was filed. Automated runs: Engine suite 81 tests (29 failures), Portal
 Module 2 tests 27 tests (16 failures).
 
@@ -145,13 +145,13 @@ First execution: 29/11/2026, macOS, Java 22, Engine 1.0.0.
 | TC-OFF-019 | OFF-05, ADM-01 | Offers | API | F | Decision table (transport x cap x penalty) with changed Settings values | Engine running | POST /allowance | 6 rules: transport 0 / 300 / 500, cap 4000 / 5000, rate 0 / 0.05 / 0.10, penalty cap 0.20 / 0.30 | Totals from the oracle | As expected | Pass | `AllowanceContractTest.settingsValuesAreUsed` | |
 | TC-OFF-020 | OFF-05 | Offers | API | F | Special values (rounding halves) | Engine running | POST /allowance, 1 day | totals 0.005, 0.105, 0.145; 1,033.333 | Halves up: 0.01, 0.11, 0.15; 1,033.33 | 0.00, 0.10, 0.14 (halves rounded down); 1,033.33 | Fail | `AllowanceContractTest.roundingHalfUp` | Not reported (0.01 QAR effect; pending C-06) |
 | TC-OFF-021 | REL-02 | Offers | API | NF (reliability) | Equivalence partitioning (invalid classes), BVA | Engine running | POST /allowance | hours 9 / 41; allowance -0.01 / 5000.01; late days -1; end before start; 30 February; limits 0, 5000, 10, 40 | 400 naming the field; limits accepted | As expected | Pass | `AllowanceContractTest.invalidInputRefused`, `domainLimitsAccepted` | |
-| TC-OFF-022 | REL-02 | Offers | API | NF (reliability) | Error guessing (one required field missing) | Engine running | POST /allowance | each of the 5 required fields | 400 naming the field, never 500 | monthlyAllowance, weeklyHours, lateDays missing: HTTP 500 "Unexpected error" | Fail | `AllowanceContractTest.missingRequiredField` | [#51](https://github.com/OmarXX-alt/infs4202_testing_project/issues/51) |
+| TC-OFF-022 | REL-02 | Offers | API | NF (reliability) | Error guessing (one required field missing) | Engine running | POST /allowance | each of the 5 required fields | 400 naming the field, never 500 | monthlyAllowance, weeklyHours, lateDays missing: HTTP 500 "Unexpected error" | Fail | `AllowanceContractTest.missingRequiredField` | not reported (Minor) |
 | TC-OFF-023 | OFF-05, OFF-06 | Offers | API | F | Contract check (line order) | Engine running | POST /allowance | 4500, 40 h, cap 4000, 10 late days | Lines: base, transport, cap, penalty, total | As expected | Pass | `AllowanceContractTest.lineOrder` | |
 | TC-OFF-024 | OFF-06 | Offers | System (UI) | F | Use case (accept offer, read statement) | Fresh `--reset` | `student.mubarak` accepts the Sustainability Reporting offer; the coordinator opens the application | — | Every line of the statement visible to student and coordinator | Lines visible to both, but at 30 h the transport line is missing and the total is wrong (TC-OFF-016) | Fail | manual | [#49](https://github.com/OmarXX-alt/infs4202_testing_project/issues/49) |
 
 **Summary (29/11/2026, updated 01/12/2026):** 12 test cases (10 API black-box, 1 API plus system, 1 system; 10 functional, 2
 non-functional). 6 pass, 6 fail. `AllowanceContractTest`: 60 tests, 12 failures from 5 distinct deviations. Reported:
-[#49](https://github.com/OmarXX-alt/infs4202_testing_project/issues/49) (transport at 30 h, TC-OFF-016 and 024) and [#51](https://github.com/OmarXX-alt/infs4202_testing_project/issues/51) (HTTP 500 on a missing field, TC-OFF-022).
+[#49](https://github.com/OmarXX-alt/infs4202_testing_project/issues/49) (transport at 30 h, TC-OFF-016 and 024). The HTTP 500 on a missing field (TC-OFF-022) was filed as #51, then closed on 02/12/2026 as a Minor deviation to keep the reported list to Critical and Major defects.
 The cap deviation (TC-OFF-017) is the Engine cause of [#45](https://github.com/OmarXX-alt/infs4202_testing_project/issues/45), already reported from TC-OFF-011, and is counted once.
 Month-end counting (TC-OFF-015) and rounding of halves (TC-OFF-020) are not reported until clarification C-06 is
 decided. Results are also produced on every push by the `engine-contract` job of the Tests workflow (job summary and
@@ -192,14 +192,14 @@ Covered? values: `Planned` (designed, not yet executed), `Yes` (executed, all li
 | APP-06 | TC-APP-025, TC-OFF-003 (issue from every non-INTERVIEW state) | `Module2ApplicationRulesTest`, `OfferStateGuardTest` | [#11](https://github.com/OmarXX-alt/infs4202_testing_project/issues/11), [#46](https://github.com/OmarXX-alt/infs4202_testing_project/issues/46) | Partly (withdraw path and offer transition; the full 49-pair table is not yet covered) |
 | APP-07 | TC-APP-011, TC-APP-024, TC-APP-031 | `Module2ApplicationRulesTest`, `MatchContractTest` |  | Yes |
 | APP-08 | TC-APP-025 | `Module2ApplicationRulesTest` | [#11](https://github.com/OmarXX-alt/infs4202_testing_project/issues/11) | Yes |
-| APP-09 | TC-APP-013 to 016, TC-APP-031 | `RankContractTest` | [#12](https://github.com/OmarXX-alt/infs4202_testing_project/issues/12), [#26](https://github.com/OmarXX-alt/infs4202_testing_project/issues/26) | Yes |
+| APP-09 | TC-APP-013 to 016, TC-APP-031 | `RankContractTest` | [#12](https://github.com/OmarXX-alt/infs4202_testing_project/issues/12), [#25](https://github.com/OmarXX-alt/infs4202_testing_project/issues/25) | Yes |
 | POS-04 | TC-APP-023 | `Module2ApplicationRulesTest` | [#8](https://github.com/OmarXX-alt/infs4202_testing_project/issues/8) | Yes |
 | STU-04 | TC-USR-011 (type, size, replacement), TC-APP-006, TC-APP-007 | `DocumentUploadValidationTest`, `EligibilityContractTest` | Under verification | Yes (type, size and replacement in the Portal; transcript validity in the Engine part) |
 | INT-01 | TC-INT-001 | `ScheduleContractTest` |  | Yes (Engine part) |
 | INT-02 | TC-INT-001 to 003, TC-INT-006 | `ScheduleContractTest` |  | Yes (Engine part) |
 | INT-03 | TC-INT-004, TC-INT-005 | `ScheduleContractTest` |  | Yes (Engine part) |
 | REL-01 | TC-APP-029, TC-APP-030, TC-APP-037, TC-APP-038, TC-OFF-011 (allowance call) | `Module2EngineIntegrationTest`, `OfferEngineDownIT` | [#3](https://github.com/OmarXX-alt/infs4202_testing_project/issues/3) | Yes |
-| REL-02 | TC-APP-008, 009, 016, TC-OFF-021, 022 ([#51](https://github.com/OmarXX-alt/infs4202_testing_project/issues/51)) | `EligibilityContractTest`, `RankContractTest`, `MatchContractTest`, `AllowanceContractTest` |  | Yes |
+| REL-02 | TC-APP-008, 009, 016, TC-OFF-021, 022 | `EligibilityContractTest`, `RankContractTest`, `MatchContractTest`, `AllowanceContractTest` |  | Yes |
 | PERF-02 | TC-APP-017 | `EnginePerformanceTest` |  | Yes |
 | COMP-01 | TC-APP-032 | manual | [#2](https://github.com/OmarXX-alt/infs4202_testing_project/issues/2) | Partly (letter form) |
 | USA-01, USA-05, USA-06 | TC-APP-034, TC-APP-035, TC-OFF-002 (offer form messages, USA-01) | manual, `OfferIssueValidationTest` | D-OFF-7 (Minor draft) | Partly (application screens and offer form) |
