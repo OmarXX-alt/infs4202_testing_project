@@ -227,9 +227,9 @@ class Module2CoverageTest extends IntegrationTest {
                 () -> interviewService.requestReschedule(studentUser, a.getId(), "Again"));
     }
 
-    @Tag(KnownDefect.TAG) // issue #54
+    @Tag(KnownDefect.TAG) // documented in docs/test-cases.md, not reported (Minor)
     @Test
-    @DisplayName("TC-INT-009 [INT-04] a recruiter's own cancellation does not use up the student's one reschedule (defect #54)")
+    @DisplayName("TC-INT-009 [INT-04] a recruiter's own cancellation does not use up the student's one reschedule (documented, not reported)")
     void recruiterCancellationDoesNotUseTheStudentsReschedule() {
         Application a = application(student, posting, ApplicationState.SHORTLISTED, 70);
         Interview first = schedule(a, 5);
