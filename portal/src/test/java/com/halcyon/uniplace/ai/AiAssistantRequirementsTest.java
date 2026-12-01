@@ -242,8 +242,8 @@ class AiAssistantRequirementsTest {
     // ------------------------------------------------------------------ AI-07 source of the result
 
     @Test
-    @Tag(KnownDefect.TAG) // issue #60
-    @DisplayName("TC-AI-008 [AI-07] a real model's result names the configured model (defect #60)")
+    @Tag(KnownDefect.TAG) // documented in docs/test-cases.md, not reported (Minor)
+    @DisplayName("TC-AI-008 [AI-07] a real model's result names the configured model (documented, not reported)")
     void sourceNamesTheConfiguredModel() {
         AiFeedback f = feedback(LETTER);
         assertTrue(f.source().contains(MODEL), "source shown: " + f.source());
