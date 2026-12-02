@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | `docs/test-plan.md` |
-| **Version** | 1.1 |
+| **Version** | 1.2 |
 | **Date** | 14 Nov 2026 |
 | **Governing document** | `docs/test-strategy.md` (scope, risks, techniques, criteria) |
 | **Delivery date** | Sat 28 Nov 2026 |
@@ -13,7 +13,7 @@
 
 | Item | Assumption |
 |---|---|
-| Team | Three QA engineers (QA-1, QA-2, QA-3), each leading one primary module |
+| Team | Planned: three QA engineers (QA-1, QA-2, QA-3), each leading one primary module. Actual: two engineers, Ibrahim Al Shouli and Omar Al Himsi, because a third engineer could not be found (see section 3) |
 | Capacity | About 3 to 4 focused hours per engineer per working day (Sunday to Thursday); Friday and Saturday are flexible capacity, not committed capacity |
 | Dates | Fixed: freeze 25 Nov, delivery 28 Nov |
 | Environment | Every engineer runs a private Portal and Engine instance (see strategy section 10) |
@@ -32,7 +32,7 @@ The engagement ends with one consistent delivery package. Every work package in 
 | D4 | Defect reports | GitHub Issues | At least 10 (planned 25 or more), each with the full template, category, severity and priority labels, evidence and assignee; reproduced by a second engineer | WP-05, 14, 15, 16 | 10 by G1; 20 by G2; final 25 Nov | Discoverer |
 | D5 | AI usage log | `docs/ai-usage-log.md` | Dated entry for each meaningful use | WP-03, 12 | Continuous; final 25 Nov | All |
 | D6 | Final report | `docs/final-report.pdf` and team submission | At most 15 pages plus appendices: system understanding, process, test design and execution, findings, root causes with recommendations, use of AI, lessons learned | WP-17, 18 | Draft 24 Nov; final 25 Nov | By section (table below) |
-| D7 | Results readout | Presentation material | About 4 minutes for the team, then about 2 minutes per engineer (10 minutes in total) and questions; each engineer demonstrates one of their own defects live on the running system | WP-18 | 25 Nov; rehearsal 26 Nov | All |
+| D7 | Results readout | Presentation material | About 4 minutes for the team, then about 2 minutes per engineer (8 minutes in total for the two members) and questions; each engineer demonstrates one of their own defects live on the running system | WP-18 | 25 Nov; rehearsal 26 Nov | All |
 | D8 | Release | Repository, tag `final` | Tagged state with documents, tests and report; collaborators set; no secrets and no `portal/data/` committed | WP-19 | 27 Nov | QA-2 |
 
 ### Delivery package
@@ -74,6 +74,8 @@ Every figure in the report and the readout (test counts, pass rates, coverage, d
 | **QA-1** | Applications and Eligibility Decisions (`TC-APP`, `TC-INT`) | Engine contract tests for `/eligibility`, `/match`, `/rank`, `/schedule/validate`; complexity and CK analysis; list-page volume tests; specification review of APP, INT and POS |
 | **QA-2** | Offers and Allowance (`TC-OFF`) | Engine `/allowance` contract tests and oracle; concurrency; restart and durability; failure-injection tests; load and stress; CI extension; specification review of OFF, NOT, ADM, PERF and REL |
 | **QA-3** | Users and Access Control (`TC-USR`) | Security probes; upload validation; AI evaluation; administration and settings; exploratory charters; test-case workbook and clarification register; specification review of USR, STU, COM, AI, SEC and USA |
+
+**Team of two (02/12/2026).** A third engineer could not be found, so the team is two engineers. The planned roles were reassigned: Ibrahim Al Shouli took QA-1 (Applications and Eligibility Decisions), the allowance part of QA-2 (Engine `/allowance` contract tests and oracle, failure injection, CI extension) and the AI evaluation of QA-3; Omar Al Himsi took QA-3 (Users and Access Control) and the Portal offer flow of QA-2 (offer white-box tests, concurrency). Restart and durability tests, k6 load scripts and exploratory session notes were dropped for lack of capacity. The QA-1, QA-2 and QA-3 columns in the tables below show the plan as written on 14 Nov.
 
 **Shared:** defect triage, strategy upkeep, final report, readout. Every defect is reproduced by a second engineer; every pull request is reviewed by a second engineer.
 
@@ -187,3 +189,4 @@ Defect-filing targets (cumulative, not quotas): at least 10 by 19 Nov, at least 
 |---|---|---|---|
 | 1.0 | 14 Nov 2026 | Initial work breakdown and schedule | Strategy v1.0 approved |
 | 1.1 | 14 Nov 2026 | Added section 2, final deliverables and their link to the work packages | Make the target delivery package explicit |
+| 1.2 | 2 Dec 2026 | Team of two: the QA-1, QA-2 and QA-3 roles reassigned to Ibrahim Al Shouli and Omar Al Himsi (section 3); readout time for two members | A third engineer could not be found |

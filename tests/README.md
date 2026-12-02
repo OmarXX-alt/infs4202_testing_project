@@ -106,6 +106,17 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 
 `cd portal && ./mvnw test -Dmaven.test.failure.ignore=true`, then open `portal/target/site/jacoco/index.html`.
 
+Measured coverage (JaCoCo 0.8.12, default run, known-defect tests excluded). The baseline is the vendor suite from
+`docs/reverse-engineering/08-runtime-baseline.md`; the final figures come from the `portal-reports` artifact of CI run
+46884184618 (02/12/2026) on the branch that holds every pull request, including #63.
+
+| Scope | Baseline: vendor suite, 147 tests (14/11) | Final: team and vendor tests, 241 tests (02/12) |
+| --- | --- | --- |
+| Lines | 57.0% (1,478 / 2,591) | **70.8%** (1,834 / 2,590) |
+| Branches | 42.0% (357 / 851) | **52.3%** (445 / 851) |
+| `web` package, lines / branches | 19.9% / 4.8% | 26.4% / 11.0% |
+| `service` package, lines / branches | | 75.8% / 57.1% |
+
 ## Results log
 
 | Date | Suite | Tests | Failed | Notes |
@@ -121,3 +132,7 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 | 01/12/2026 | Portal known-defect (all modules) | 32 | 32 | every tagged test still fails, so no reported defect is fixed yet |
 | 01/12/2026 | Portal AI Assistant (`AiAssistantRequirementsTest`, known-defect included) | 26 | 15 | 7 distinct defects, #56 to #62 |
 | 01/12/2026 | AI repeated runs, day 1 (`run_eval.py`, L12 to L20 x 5, nemotron free) | 45 | 3 no answer; P3 fails on 4/9 letters | #64 (AI-09); raw answers in `tests/ai-eval/runs/` |
+| 01/12/2026 | AI repeated runs, baseline (`run_eval.py`, 2 runs per letter) | 4 | 0 | smoke run of the script before day 1; raw answers in `tests/ai-eval/runs/` |
+| 02/12/2026 | Portal default, CI run 46884184618 (all pull requests merged, including #63) | 241 | 0 | known-defect tests excluded; coverage 70.8% lines, 52.3% branches (see Coverage) |
+| 02/12/2026 | Portal known-defect (all modules, including the AI Assistant) | 47 | 47 | 32 from the module suites and 15 from `AiAssistantRequirementsTest`; no reported defect is fixed |
+| 02/12/2026 | Engine contract, CI run 46884184618 (all six classes) | 141 | 42 | 41 failures and 1 error (`RankContractTest.inputBounds`: the Engine call fails on out-of-range input); 99 pass. `AllowanceContractTest` 60/12, eligibility 37/12, match 14/9, schedule 20/5, rank 7/3, performance 3/1 |
