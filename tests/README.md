@@ -102,3 +102,6 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 | 28/11/2026 | Portal known-defect | 16 | 16 | 14 tests linked to issues #3, #4, #6 to #9, #11, #12 |
 | 29/11/2026 | Engine contract, `AllowanceContractTest` | 60 | 12 | 5 distinct deviations; #49 reported, cap = Engine cause of #45 |
 | 01/12/2026 | Engine contract, `AllowanceContractTest` (re-run, local and CI) | 60 | 12 | same 5 deviations; #51 filed for the HTTP 500 on missing fields |
+| 01/12/2026 | Portal Module 2 (`-Dtest='Module2*'`, known-defect included) | 43 | 19 | adds `Module2CoverageTest` (APP-05, APP-10, POS-02, INT-04, INT-05); new defects #52, #53, #54 |
+| 01/12/2026 | Portal default (`./mvnw test`) | 230 | 0 | all modules merged; known-defect tests excluded |
+| 01/12/2026 | Portal known-defect (all modules) | 32 | 32 | every tagged test still fails, so no reported defect is fixed yet |
