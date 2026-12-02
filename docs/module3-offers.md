@@ -5,7 +5,7 @@
 | **Module** | Offers and Allowance (priority 3 in the module plan, test-case prefix `TC-OFF`); this note covers the **Portal offer flow** only |
 | **Governing document** | `docs/test-strategy-v1.0.md`, sections 6.3, 8 and 9 |
 | **Date** | 29 Nov 2026 |
-| **Status** | 12 test cases designed and executed on 29 Nov 2026 on two fresh `--reset` starts: 5 Pass, 7 Fail. 9 defects observed (2 Critical, 4 Major, 3 Minor), written up as D-OFF-1 to D-OFF-9 (section 8). The six Critical and Major ones are filed as GitHub issues #42 to #47; the three Minor ones are kept as drafts (also collected on a private review page, shared on request: https://claude.ai/artifact/QGMksWkCoFEnStJSQ9VHVt). The authoritative case and traceability records are in `docs/test-cases.md`; this note holds the module overview, scenarios and design rationale. |
+| **Status** | 12 test cases designed and executed on 29 Nov 2026 on two fresh `--reset` starts: 5 Pass, 7 Fail. 9 defects observed (2 Critical, 4 Major, 3 Minor), written up as D-OFF-1 to D-OFF-9 (section 8). The six Critical and Major ones are filed as GitHub issues #42 to #47; the three Minor ones, first kept as drafts, were filed on 2 Dec 2026 as #68 to #70 (also collected on a private review page, shared on request: https://claude.ai/artifact/QGMksWkCoFEnStJSQ9VHVt). The authoritative case and traceability records are in `docs/test-cases.md`; this note holds the module overview, scenarios and design rationale. |
 
 ## 1. System overview for this module
 
@@ -146,7 +146,7 @@ The requirement-to-test traceability matrix is kept in `docs/test-cases.md`. Sum
 | Runs | Run 1 on a fresh `--reset` start (Portal started 18:28): all 12 cases. Run 2 on a second fresh `--reset` start (Portal started 18:50): every failing check of 002, 003, 004, 008, 009, 011 and 012 repeated with the same result. Scheduler runs observed at about 18:38 and 18:48 (run 1) and 19:00 and 19:10 (run 2) |
 | Result | Pass: TC-OFF-001, 005, 006, 007, 010. Fail: TC-OFF-002, 003, 004, 008, 009, 011, 012 |
 | Deviations from design | None in steps. TC-OFF-011's statement check found a cap error, which is an OFF-05 (formula) defect recorded here because it is visible on the Portal page |
-| Defects | 9 observed: D-OFF-1 to D-OFF-9 (section 8). Filed: #44 (D-OFF-1), #45 (D-OFF-2), #46 (D-OFF-3), #42 (D-OFF-4), #43 (D-OFF-5), #47 (D-OFF-9). Kept as drafts (Minor): D-OFF-6, 7, 8. Lead H-13, H-14 and H-36 confirmed; N-03 confirmed as an observation (O-4); the reverse-engineering note that offers have no unique constraint (`02-domain-model.md`) is wrong: the one-to-one mapping creates a unique index on `OFFERS(APPLICATION_ID)` |
+| Defects | 9 observed: D-OFF-1 to D-OFF-9 (section 8). Filed: #44 (D-OFF-1), #45 (D-OFF-2), #46 (D-OFF-3), #42 (D-OFF-4), #43 (D-OFF-5), #47 (D-OFF-9). Minor, filed on 2 Dec 2026: #68 (D-OFF-6), #69 (D-OFF-7), #70 (D-OFF-8). Lead H-13, H-14 and H-36 confirmed; N-03 confirmed as an observation (O-4); the reverse-engineering note that offers have no unique constraint (`02-domain-model.md`) is wrong: the one-to-one mapping creates a unique index on `OFFERS(APPLICATION_ID)` |
 | Observations (not defects) | O-1: any student can read another student's offer terms through the application detail (already filed as #34). O-2: after the last seat is taken, other pending offers still show Accept and Decline until the student tries (refused with a clear message). O-3: when a student withdraws with a pending offer, the offer shows "Declined" and the company is not notified; the Requirements do not say what should happen (clarification C-11). O-4: a statement missing because the Engine was down is not retried and nothing tells the coordinator; it is only filled by a manual Recalculate (clarification C-12). O-5: one student (`student.ibrahim`) accepted two offers on different postings (TC-OFF-007 and 008) and holds two placements (clarification C-13). |
 
 ## 8. Defect drafts
@@ -160,9 +160,9 @@ Written to the repository defect template (`.github/ISSUE_TEMPLATE/defect.md`). 
 | D-OFF-3 | Offers can be issued on SUBMITTED, SHORTLISTED, REJECTED and WITHDRAWN applications, and accepted (a withdrawn application becomes ACCEPTED and takes a seat) | OFF-01, APP-06 | Major / P1 | state | TC-OFF-003 | [#46](https://github.com/OmarXX-alt/infs4202_testing_project/issues/46) |
 | D-OFF-4 | Response deadline is cut to 00:00 of a day: 72 hours gives about 53.5 hours, 36 hours gives midnight of the next day | OFF-02 | Major / P1 | functional | TC-OFF-004, 009 | [#42](https://github.com/OmarXX-alt/infs4202_testing_project/issues/42) |
 | D-OFF-5 | An offer can be accepted after its "Answer by" time until the 10-minute expiry job runs | OFF-02, OFF-03 | Major / P2 | state | TC-OFF-009 | [#43](https://github.com/OmarXX-alt/infs4202_testing_project/issues/43) |
-| D-OFF-6 | Double-submitted Issue offer answers HTTP 500 "Something went wrong" instead of "An offer was already issued" | OFF-01, SEC-03 | Minor / P2 | functional | TC-OFF-012 | Not filed (Minor) |
-| D-OFF-7 | Offer validation messages use internal field names and give the wrong reason (a negative allowance is reported as "> posting.monthlyAllowance"; an end date before the start as "outside" the posting dates) | USA-01, OFF-01 | Minor / P3 | ui | TC-OFF-002 | Not filed (Minor) |
-| D-OFF-8 | The Portal does not send the configured monthly cap to the Engine (`EngineRequestMapper.toAllowanceRequest`), so a change of the cap in Settings has no effect | OFF-05 | Minor / P3 | integration | TC-OFF-011 | Not filed (Minor) |
+| D-OFF-6 | Double-submitted Issue offer answers HTTP 500 "Something went wrong" instead of "An offer was already issued" | OFF-01, SEC-03 | Minor / P2 | functional | TC-OFF-012 | [#68](https://github.com/OmarXX-alt/infs4202_testing_project/issues/68) |
+| D-OFF-7 | Offer validation messages use internal field names and give the wrong reason (a negative allowance is reported as "> posting.monthlyAllowance"; an end date before the start as "outside" the posting dates) | USA-01, OFF-01 | Minor / P3 | ui | TC-OFF-002 | [#69](https://github.com/OmarXX-alt/infs4202_testing_project/issues/69) |
+| D-OFF-8 | The Portal does not send the configured monthly cap to the Engine (`EngineRequestMapper.toAllowanceRequest`), so a change of the cap in Settings has no effect | OFF-05 | Minor / P3 | integration | TC-OFF-011 | [#70](https://github.com/OmarXX-alt/infs4202_testing_project/issues/70) |
 | D-OFF-9 | The offer reminder is sent again on every scheduler run (every 10 minutes) during the last 24 hours, up to 144 times | NOT-04, OFF-02 | Major / P2 | functional | TC-OFF-009 | [#47](https://github.com/OmarXX-alt/infs4202_testing_project/issues/47) |
 
 ### D-OFF-1: Students accepting at the same time oversell a posting (filed as [#44](https://github.com/OmarXX-alt/infs4202_testing_project/issues/44))
@@ -280,6 +280,7 @@ Written to the repository defect template (`.github/ISSUE_TEMPLATE/defect.md`). 
 |---|---|---|---|
 | 1.0 | 29 Nov 2026 | Overview, 12 scenarios from the offer use cases, 12 test cases designed and executed on two fresh starts; execution record and defect drafts D-OFF-1 to D-OFF-9 | Module 3 offer flow, first execution wave |
 | 1.1 | 29 Nov 2026 | Critical and Major defects filed as #42 to #47 and linked; Minor drafts D-OFF-6 to 8 kept | Main defects recorded; Minor ones held back |
+| 1.2 | 2 Dec 2026 | Minor drafts D-OFF-6 to 8 filed as #68 to #70 and linked | Minor defects recorded for exploration |
 
 ### D-OFF-9: The offer reminder is sent again every 10 minutes (filed as [#47](https://github.com/OmarXX-alt/infs4202_testing_project/issues/47))
 
