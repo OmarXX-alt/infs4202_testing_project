@@ -71,6 +71,10 @@ Planned class names follow the usual Surefire includes (`*Test`); classes listed
 2. `cd tests/engine-contract && ./mvnw test`
 3. Results: `tests/engine-contract/target/surefire-reports/`.
 
+In CI the `engine-contract` job of the Tests workflow starts the Engine jar and runs this suite on every push. Failing
+tests are known contract deviations, so the job records them instead of failing: the counts per class are in the job
+summary and the reports in the `engine-contract-reports` artifact.
+
 Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 
 | Class | Endpoint | Test cases |
@@ -79,6 +83,7 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 | `MatchContractTest` | `/match` | TC-APP-010 to 012 |
 | `RankContractTest` | `/rank` | TC-APP-013 to 016 |
 | `ScheduleContractTest` | `/schedule/validate` | TC-INT-001 to 006 |
+| `AllowanceContractTest` (oracle: `AllowanceOracle`) | `/allowance` | TC-OFF-013 to 023 |
 | `EnginePerformanceTest` | all (PERF-02, p95 of 20 runs) | TC-APP-017 |
 
 `EnginePerformanceTest` takes about a minute because ranking 200 candidates is slow.
@@ -95,3 +100,5 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 | 24/11/2026 | Portal Module 2 | 27 | 16 | 10 distinct requirement violations |
 | 28/11/2026 | Portal default (`./mvnw test`) | 158 | 0 | known-defect tests excluded; CI green |
 | 28/11/2026 | Portal known-defect | 16 | 16 | 14 tests linked to issues #3, #4, #6 to #9, #11, #12 |
+| 29/11/2026 | Engine contract, `AllowanceContractTest` | 60 | 12 | 5 distinct deviations; #49 reported, cap = Engine cause of #45 |
+| 01/12/2026 | Engine contract, `AllowanceContractTest` (re-run, local and CI) | 60 | 12 | same 5 deviations; #51 filed for the HTTP 500 on missing fields |
