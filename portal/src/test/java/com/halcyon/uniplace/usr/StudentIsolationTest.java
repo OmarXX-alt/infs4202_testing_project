@@ -116,9 +116,9 @@ class StudentIsolationTest extends IntegrationTest {
                 .andExpect(content().string(not(containsString("Omar Posting Title"))));
     }
 
-    @Tag(KnownDefect.TAG) // defect under verification, D12 (not yet filed); clarification C-04
+    @Tag(KnownDefect.TAG) // issue #65; clarification C-04
     @Test
-    @DisplayName("TC-USR-006 [USR-05] a forbidden document and a missing one give the same response (defect under verification, D12)")
+    @DisplayName("TC-USR-006 [USR-05] a forbidden document and a missing one give the same response (defect #65)")
     void forbiddenAndMissingRecordsLookTheSame() throws Exception {
         MvcResult forbidden = mvc.perform(get("/documents/" + omarCv.getId()).with(amal())).andReturn();
         MvcResult missing = mvc.perform(get("/documents/" + MISSING_ID).with(amal())).andReturn();

@@ -34,9 +34,9 @@ class SeededPasswordStorageTest {
         assertTrue(users.count() >= 10, "seeded accounts: " + users.count());
     }
 
-    @Tag(KnownDefect.TAG) // defect under verification, D13 (not yet filed)
+    @Tag(KnownDefect.TAG) // issue #66
     @Test
-    @DisplayName("TC-USR-013 [SEC-01] no two seeded accounts share a stored hash (defect under verification, D13)")
+    @DisplayName("TC-USR-013 [SEC-01] no two seeded accounts share a stored hash (defect #66)")
     void seededAccountsHaveDistinctHashes() {
         List<User> all = users.findAll();
         Map<String, Long> perHash = all.stream()

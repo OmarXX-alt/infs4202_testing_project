@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Module** | Offers and Allowance (priority 3 in the module plan, test-case prefix `TC-OFF`); this note covers the **Portal offer flow** only |
-| **Governing document** | `docs/test-strategy-v1.0.md`, sections 6.3, 8 and 9 |
+| **Governing document** | `docs/test-strategy.md`, sections 6.3, 8 and 9 |
 | **Date** | 29 Nov 2026 |
 | **Status** | 12 test cases designed and executed on 29 Nov 2026 on two fresh `--reset` starts: 5 Pass, 7 Fail. 9 defects observed (2 Critical, 4 Major, 3 Minor), written up as D-OFF-1 to D-OFF-9 (section 8). The six Critical and Major ones are filed as GitHub issues #42 to #47; the three Minor ones, first kept as drafts, were filed on 2 Dec 2026 as #68 to #70 (also collected on a private review page, shared on request: https://claude.ai/artifact/QGMksWkCoFEnStJSQ9VHVt). The authoritative case and traceability records are in `docs/test-cases.md`; this note holds the module overview, scenarios and design rationale. |
 

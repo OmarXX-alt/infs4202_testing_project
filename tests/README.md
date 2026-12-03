@@ -21,8 +21,11 @@ first run (internet access needed; see the root README for a proxy).
 | Portal unit and integration (vendor + team) | Unit, service, integration (white-box) | `portal/src/test` | `cd portal && ./mvnw test -Dmaven.test.failure.ignore=true` | nothing running |
 | Portal, Module 2 only (passing tests) | Service, integration (white-box, WireMock) | `portal/src/test/.../Module2*` | `cd portal && ./mvnw test -Dtest='Module2*'` | nothing running |
 | Portal, Module 1 only (passing tests) | Service, integration (white-box, MockMvc) | `portal/src/test/.../usr/` | `cd portal && ./mvnw test -Dtest='com/halcyon/uniplace/usr/*'` | nothing running |
+| Portal, offer flow only (passing tests) | Service, integration (white-box, MockMvc, WireMock, controllable clock) | `portal/src/test/.../off/` | `cd portal && ./mvnw test -Dtest='com/halcyon/uniplace/off/*'` | nothing running |
 | Portal, known-defect tests (expected to fail) | Service, integration | `portal/src/test` | `cd portal && ./mvnw test -Dgroups=known-defect -DexcludedGroups=none -Dmaven.test.failure.ignore=true` | nothing running |
+| Portal, AI Assistant (passing tests) | Integration (white-box, WireMock provider stub) | `portal/src/test/.../ai/AiAssistantRequirementsTest` | `cd portal && ./mvnw test -Dtest=AiAssistantRequirementsTest` | nothing running |
 | Engine contract | API (black-box) | `tests/engine-contract` | `cd tests/engine-contract && ./mvnw test` | Engine running |
+| AI Assistant, repeated runs | System (real model) | `tests/ai-eval` | `AI_API_KEY=... python3 tests/ai-eval/run_eval.py --runs 5` | a provider key (see below) |
 
 Windows: use `.\mvnw.cmd` instead of `./mvnw`, and quote properties: `.\mvnw.cmd test "-Dtest=Module2*"`,
 `.\mvnw.cmd test "-Dgroups=known-defect" "-DexcludedGroups=none"`.
@@ -31,7 +34,9 @@ Windows: use `.\mvnw.cmd` instead of `./mvnw`, and quote properties: `.\mvnw.cmd
 
 Team tests for Module 1 live in `portal/src/test/java/com/halcyon/uniplace/usr/` and use JUnit 5, MockMvc and Spring Security Test. A known-defect test for a defect not yet filed is named "(defect under verification, Dn)".
 
-Nothing needs to be running: the Engine is not used, and `ErrorPageDisclosureTest` starts the Portal on a random local port by itself.
+Nothing needs to be running: the Engine is not used, and `ErrorPageDisclosureTest` and `DocumentUploadValidationTest` start the Portal on a random local port by itself.
+
+The offer-flow tests (TC-OFF-002, 003, 008, 009, 011, 012) live in `portal/src/test/java/com/halcyon/uniplace/off/` and run the same way with `-Dtest='com/halcyon/uniplace/off/*'`; `OfferEngineDownTest` starts WireMock in place of the Engine.
 
 | Purpose | Command (from `portal/`, macOS / Linux) |
 | --- | --- |
@@ -64,6 +69,18 @@ Windows: use `.\mvnw.cmd` and quote every property, for example `.\mvnw.cmd test
 
 Planned class names follow the usual Surefire includes (`*Test`); classes listed as `*IT` are renamed to `*Test` when written, because Surefire does not run `*IT` classes by default.
 
+## AI Assistant
+
+1. **White-box, every push.** `AiAssistantRequirementsTest` (TC-AI-001 to 015) stubs the provider with WireMock and
+   checks what the Portal sends (AI-03, AI-10, AI-11), how it validates the answer (AI-01, AI-06), the source shown
+   (AI-07), the cache (AI-08) and the 10-second timeout (AI-05). The failing cases are tagged `known-defect`
+   (#56 to #62). Run them with `-Dgroups=known-defect -DexcludedGroups=none`.
+2. **Real model, repeated runs.** `tests/ai-eval/run_eval.py` (TC-AI-016 to 018) sends the Portal's own prompt, read
+   from `PromptBuilder.java`, for each letter in `ai-eval/letters.json`. It repeats each letter N times and checks the
+   properties written in the script before any run: structure, reference band, spread of at most 10 (AI-09),
+   injection (AI-04) and personal data. The key comes from the environment and is never stored. See
+   `tests/ai-eval/README.md`.
+
 ## Engine contract suite
 
 1. Start the Engine: `java -jar engine/uniplace-engine.jar` (or `./start.sh`, which also starts the Portal).
@@ -92,6 +109,18 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 
 `cd portal && ./mvnw test -Dmaven.test.failure.ignore=true`, then open `portal/target/site/jacoco/index.html`.
 
+Measured coverage (JaCoCo 0.8.12, default run, known-defect tests excluded). The baseline is the vendor suite from
+`docs/reverse-engineering/08-runtime-baseline.md`; the final figures come from the default run of 03/12/2026 on the branch that holds every pull request, after the
+Module 1 and offer-flow automation was added (the 02/12 figures, CI run 46884184618 with 241 tests, were 70.8% lines
+and 52.3% branches).
+
+| Scope | Baseline: vendor suite, 147 tests (14/11) | Final: team and vendor tests, 279 tests (03/12) |
+| --- | --- | --- |
+| Lines | 57.0% (1,478 / 2,591) | **77.4%** (2,005 / 2,591) |
+| Branches | 42.0% (357 / 851) | **60.8%** (517 / 851) |
+| `web` package, lines / branches | 19.9% / 4.8% | 45.7% / 39.7% |
+| `service` package, lines / branches | | 81.0% / 63.2% |
+
 ## Results log
 
 | Date | Suite | Tests | Failed | Notes |
@@ -105,3 +134,11 @@ Another Engine address: `./mvnw test -Dengine.url=http://127.0.0.1:9090/api/v1`.
 | 01/12/2026 | Portal Module 2 (`-Dtest='Module2*'`, known-defect included) | 43 | 19 | adds `Module2CoverageTest` (APP-05, APP-10, POS-02, INT-04, INT-05); new defects #52, #53, #54 |
 | 01/12/2026 | Portal default (`./mvnw test`) | 230 | 0 | all modules merged; known-defect tests excluded |
 | 01/12/2026 | Portal known-defect (all modules) | 32 | 32 | every tagged test still fails, so no reported defect is fixed yet |
+| 01/12/2026 | Portal AI Assistant (`AiAssistantRequirementsTest`, known-defect included) | 26 | 15 | 7 distinct defects, #56 to #62 |
+| 01/12/2026 | AI repeated runs, day 1 (`run_eval.py`, L12 to L20 x 5, nemotron free) | 45 | 3 no answer; P3 fails on 4/9 letters | #64 (AI-09); raw answers in `tests/ai-eval/runs/` |
+| 01/12/2026 | AI repeated runs, baseline (`run_eval.py`, 2 runs per letter) | 4 | 0 | smoke run of the script before day 1; raw answers in `tests/ai-eval/runs/` |
+| 02/12/2026 | Portal default, CI run 46884184618 (all pull requests merged, including #63) | 241 | 0 | known-defect tests excluded; coverage 70.8% lines, 52.3% branches (see Coverage) |
+| 02/12/2026 | Portal known-defect (all modules, including the AI Assistant) | 47 | 47 | 32 from the module suites and 15 from `AiAssistantRequirementsTest`; no reported defect is fixed |
+| 02/12/2026 | Engine contract, CI run 46884184618 (all six classes) | 141 | 42 | 41 failures and 1 error (`RankContractTest.inputBounds`: the Engine call fails on out-of-range input); 99 pass. `AllowanceContractTest` 60/12, eligibility 37/12, match 14/9, schedule 20/5, rank 7/3, performance 3/1 |
+| 03/12/2026 | Portal default (`./mvnw test`), after the Module 1 and offer-flow automation | 279 | 0 | 38 new controls in `usr.RecruiterIsolationTest`, `OutputEscapingTest`, `DocumentUploadValidationTest`, `SecretHandlingTest` and the six `off.Offer*Test` classes; coverage 77.4% lines, 60.8% branches (see Coverage) |
+| 03/12/2026 | Portal known-defect (`-Dgroups=known-defect -DexcludedGroups=none`) | 74 | 74 | 47 as before plus 27 new: #34 x2, #35, #36, #37, #39 x2, #67 (Module 1); #42, #43, #44, #46 x4, #47, #68, #69 x9, #70 (offer flow). 73 failures and 1 error (the AI parser test, as before); no reported defect is fixed |
