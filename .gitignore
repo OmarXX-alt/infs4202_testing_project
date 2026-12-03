@@ -7,3 +7,6 @@ logs/
 *.env
 .env
 node_modules/
+
+# Office lock files
+~$*
