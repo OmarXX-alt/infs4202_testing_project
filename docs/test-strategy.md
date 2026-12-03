@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Document** | `docs/test-strategy.md` |
-| **Version** | 1.3 (baseline 1.0, 14 Nov 2026) |
-| **Date** | 2 Dec 2026 |
+| **Version** | 1.4 (baseline 1.0, 14 Nov 2026) |
+| **Date** | 3 Dec 2026 |
 | **Status** | Living document. Every change is recorded in the change log (section 18). |
 | **Owner** | QA team |
 | **Related documents** | `docs/test-plan.md` (work breakdown and schedule), `docs/test-cases.md`, `docs/ai-usage-log.md`, `tests/README.md`, `docs/reverse-engineering/` (system analysis, 00 to 09) |
@@ -497,6 +497,7 @@ Behaviour the Requirements do not settle is raised here, and may itself be a spe
 | 1.1 | 28 Nov 2026 | Users and Access Control design completed: 15 cases (TC-USR-001 to 015) and traceability recorded in `docs/test-cases.md`; module overview, scenarios S1 to S12 and design rationale kept in `docs/module1-users-access-control.md`; clarifications C-08 to C-10 added; a new lead (N-07, seeded accounts share one stored hash, SEC-01) recorded in the module note; execution order extended to the new cases | Bring the first primary module to the section 9 standard before execution; the clarifications arose from requirement terms that the cases cannot resolve (unlock moment, size unit, lock message) |
 | 1.2 | 29 Nov 2026 | Offers (Portal offer flow) designed and executed: 12 cases (TC-OFF-001 to 012) from the offer use cases, recorded in `docs/test-cases.md` with overview and scenarios in `docs/module3-offers.md`; clarifications C-11 to C-13 added | Module 3 first execution wave; the user scoped this round to the Portal offer flow and 10 to 12 cases, so OFF-05 formula and OFF-07 stay open |
 | 1.3 | 2 Dec 2026 | Team of two: the three engineer roles reassigned to Ibrahim Al Shouli and Omar Al Himsi (section 12.1); restart and durability tests, k6 load scripts and exploratory session notes dropped | A third engineer could not be found |
+| 1.4 | 3 Dec 2026 | File renamed from `test-strategy-v1.0.md` to `test-strategy.md` (the course file name); the planned automated tests of the Module 1 and offer-flow primary cases written (`usr.RecruiterIsolationTest`, `OutputEscapingTest`, `DocumentUploadValidationTest`, `SecretHandlingTest`; `off.OfferIssueValidationTest`, `OfferStateGuardTest`, `OfferConcurrencyTest`, `OfferExpiryTest`, `OfferEngineDownTest`, `OfferIdempotencyTest`): 38 controls and 27 known-defect tests; #39 extended to the Settings page | Close the gap between designed and automated primary cases before the final tag; the settings-page secret leak observed in TC-USR-012 was confirmed by the new test |
 
 Subsequent changes are added as new rows with the date, what changed and why.
 
